@@ -2,8 +2,9 @@
 
 Data: Real Dental Costs Data & Research Team (CC BY 4.0).
 Concept DOI: 10.5281/zenodo.20531728 - methodology: https://realdentalcosts.com/en/methodology/
-Correction notice (July 2026): per-state veneer and braces series were derived, not observed, and were
-retracted; this app shows the observed implant series and the Restorative Cost Index only.
+Correction notices: per-state veneer and braces series were retracted (July 2026); the implant series is an
+editorial estimate, edition 2026.1, not collected prices (October 25, 2026); the cost-of-living index and the
+affordability score are withdrawn (October 2026).
 See https://realdentalcosts.com/en/data-corrections/
 """
 import pandas as pd
@@ -24,13 +25,14 @@ national_implant = int(df["implant_avg_usd"].mean())
 
 st.title("🦷 US Dental Cost Comparison 2026")
 st.markdown(
-    "Compare the average single-implant price and the Restorative Cost Index between any two U.S. states, "
+    "Compare the estimated single-implant price and the Restorative Cost Index between any two U.S. states, "
     "using the open **US Dental Cost Index** "
     "([concept DOI 10.5281/zenodo.20531728](https://doi.org/10.5281/zenodo.20531728)) compiled by the "
     "[Real Dental Costs Data & Research Team](https://realdentalcosts.com). "
     "Pricing/market research, **not** medical advice. "
-    "Correction notice: earlier versions showed veneer and braces series that were derived, not observed; "
-    "they were retracted in July 2026 ([details](https://realdentalcosts.com/en/data-corrections/))."
+    "**The implant figures are an editorial estimate (edition 2026.1), not collected prices.** "
+    "Earlier versions called them observed, and also showed veneer and braces series that are retracted "
+    "([details](https://realdentalcosts.com/en/data-corrections/))."
 )
 
 c1, c2 = st.columns(2)
@@ -53,20 +55,18 @@ m3.metric("Same implant, price gap", f"${diff:,}", f"cheaper in {cheaper}")
 
 st.subheader("Side-by-side")
 comp = pd.DataFrame({
-    "Metric": ["Single implant (USD)", "Restorative Cost Index (100 = US avg)"],
+    "Metric": ["Single implant, estimate (USD)", "Restorative Cost Index (100 = US avg)"],
     s1: [a.implant_avg_usd, a.restorative_index],
     s2: [b.implant_avg_usd, b.restorative_index],
 }).set_index("Metric")
 st.dataframe(comp, use_container_width=True)
 
 st.subheader("Full ranking - all 50 states + DC")
-proc = st.radio("Rank by", ["implant_avg_usd", "restorative_index", "affordability_score"],
-                format_func=lambda x: {"implant_avg_usd": "Implant avg $",
-                                       "restorative_index": "Restorative Cost Index",
-                                       "affordability_score": "Affordability score"}[x],
+proc = st.radio("Rank by", ["implant_avg_usd", "restorative_index"],
+                format_func=lambda x: {"implant_avg_usd": "Implant, estimate $",
+                                       "restorative_index": "Restorative Cost Index"}[x],
                 horizontal=True)
-table = df[["state", "code", "implant_avg_usd", "restorative_index", "cost_of_living_index",
-            "affordability_score"]].sort_values(proc).reset_index(drop=True)
+table = df[["state", "code", "implant_avg_usd", "restorative_index"]].sort_values(proc).reset_index(drop=True)
 table.index += 1
 st.dataframe(table, use_container_width=True, height=420)
 
